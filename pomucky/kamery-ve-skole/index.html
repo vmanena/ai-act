@@ -52,6 +52,7 @@
 </div>
 <details class="card">
 <summary>Porovnat varianty vedle sebe <span id="compareCount" hidden></span></summary>
+<p>Volitelné. U každé přidané varianty se do podkladu k debatě přenese její název a obě poznámky: jak pomůže řešit problém a jak zasáhne do soukromí. Doporučení vyberete níže sami.</p>
 <div class="compare-actions"><button id="addCamera" type="button">Přidat nastavení kamery</button><button id="addAlternative" type="button"></button></div>
 <p id="compareStatus" role="status"></p>
 <div class="comparison" id="comparison"></div>
@@ -304,6 +305,7 @@ get('review').addEventListener('submit', event => {
     'Modelový případ — ' + chosen(scenario),
     currentCase().summary,
     'Aktuální nastavení: ' + cameraLabel(),
+    currentCase().options.length ? 'Porovnání možností' : '',
     ...currentCase().options.map(option => [
       'Porovnávaná varianta: ' + option.label,
       'Jak pomůže řešit problém: ' + (option.effect.trim() || 'Bez poznámky'),
@@ -314,7 +316,7 @@ get('review').addEventListener('submit', event => {
     'Právní základ k ověření: ' + chosen(basis),
     'Zdůvodnění: ' + reason.value.trim(),
     [get('people').textContent, get('fit').textContent, get('privacy').textContent, get('rule').textContent, hints[basis.value], feedback].filter(Boolean).join(' ')
-  ].join('\n\n');
+  ].filter(Boolean).join('\n\n');
   get('outcome').hidden = false;
   get('print').hidden = false;
   get('outcome').focus();
