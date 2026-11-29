@@ -27,16 +27,16 @@
 <option value="emotion">AI odvozuje hněv žáků z výrazu tváře</option>
 </select>
 <label for="area">Záběr</label>
-<select id="area"><option value="hall">Celá chodba včetně vstupu do šaten</option><option value="door">Jen vstup do šaten z chodby</option></select>
+<select id="area"><option value="hall">Celá chodba včetně vstupu do šaten</option><option value="door">Jen vstup do šaten z chodby</option><option value="inside">Jen vnitřek šaten</option></select>
 <label for="time">Provoz kamery</label>
 <select id="time"><option value="all">Celý den</option><option value="night">Po zavření školy</option></select>
-<p><small>Modelová kamera nemíří dovnitř šaten a nesnímá zvuk.</small></p>
-<figure class="scene" id="scene" hidden><img id="sceneImage" width="420" height="560" alt=""><figcaption>Ilustrace zvolené varianty</figcaption></figure>
+<p><small>Modelová kamera nesnímá zvuk.</small></p>
+<figure class="scene" id="scene" hidden><img id="sceneImage" width="420" height="560" alt=""><figcaption>Ilustrace funkce kamery na chodbě</figcaption></figure>
 </section>
 <section class="card" aria-labelledby="impact">
 <h2 id="impact">Koho kamera zachytí</h2>
-<div class="map" aria-hidden="true"><span id="hall" class="hall">Chodba</span><span id="door">Vstup do šaten</span><span>Vnitřek šaten</span></div>
-<div aria-live="polite"><p id="people"></p><p id="fit"></p><p class="alert" id="rule"></p></div>
+<div class="map" aria-hidden="true"><span id="hall" class="hall">Chodba</span><span id="door">Vstup do šaten</span><span id="inside">Vnitřek šaten</span></div>
+<div aria-live="polite"><p id="people"></p><p id="fit"></p><p id="privacy" hidden></p><p class="alert" id="rule"></p></div>
 </section>
 </div>
 <section class="card" id="decision">
@@ -129,17 +129,21 @@ function showIllustration() {
 function update() {
   showIllustration();
   const wide = area.value === 'hall';
+  const inside = area.value === 'inside';
   const night = time.value === 'night';
   const entry = feature.value === 'entry';
   const emotion = feature.value === 'emotion';
   get('hall').classList.toggle('seen', wide);
-  get('door').classList.add('seen');
-  get('people').textContent = (wide ? 'Záběr pokrývá chodbu a vstup do šaten. ' : 'Záběr pokrývá pouze vstup do šaten z chodby. ') +
+  get('door').classList.toggle('seen', !inside);
+  get('inside').classList.toggle('seen', inside);
+  get('people').textContent = (inside ? 'Záběr pokrývá pouze vnitřek šaten. ' : wide ? 'Záběr pokrývá chodbu a vstup do šaten. ' : 'Záběr pokrývá pouze vstup do šaten z chodby. ') +
     (night ? 'Po zavření může zachytit úklid, večerní návštěvníky nebo neoprávněný vstup.' :
     'Přes den může zachytit žáky, zaměstnance a návštěvníky. Po zavření například úklid.');
   get('fit').textContent = night ? 'Krádeže se dějí o velké přestávce. Kamera po zavření tuto dobu nepokryje.' :
     (entry ? 'Upozornění se spouští jen po zavření. Pro krádeže o přestávce tato funkce nepomůže, i kdyby kamera běžela celý den.' :
     'Kamera běží i o velké přestávce. Ověřte, zda místo incidentů vůbec leží v záběru a zda by pomohly skříňky nebo změna dohledu.');
+  get('privacy').hidden = !inside;
+  get('privacy').textContent = inside ? 'Ověřte, zda šatna slouží jen k odkládání věcí, nebo se v ní žáci také převlékají. Převlékání výrazně zvyšuje zásah do soukromí. Porovnejte tuto variantu s uzamykatelnými skříňkami, změnou dohledu nebo záběrem na vstup z chodby a ověřte, kde přesně ke krádežím dochází.' : '';
   get('rule').textContent = emotion ? 'Tento modelový způsob použití spadá pod zákaz odvozování emocí ve škole podle čl. 5 odst. 1 písm. f AI Actu. Změna záběru ani provozní doby zákaz neřeší.' :
     (entry ? 'Pro samostatný účel ochrany před nočním vstupem porovnejte AI upozornění s dveřním čidlem. Ověřte, kdo poplach zkontroluje a jaké údaje se ukládají.' :
     'U záznamu zdůvodněte dobu uložení a určete, kdo jej smí prohlížet.');
@@ -166,7 +170,7 @@ get('review').addEventListener('submit', event => {
     'Doporučení: ' + chosen(choice),
     'Právní základ k ověření: ' + chosen(basis),
     'Zdůvodnění: ' + reason.value.trim(),
-    [get('people').textContent, get('fit').textContent, get('rule').textContent, hints[basis.value], feedback].join(' ')
+    [get('people').textContent, get('fit').textContent, get('privacy').textContent, get('rule').textContent, hints[basis.value], feedback].filter(Boolean).join(' ')
   ].join('\n\n');
   get('outcome').hidden = false;
   get('print').hidden = false;
