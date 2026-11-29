@@ -32,6 +32,8 @@
   .coffee-button:hover{background:#ffe0aa;text-decoration:underline}
   :focus-visible{outline-color:#ffcf82}
 }
+.remove-icon{color:#a12838;font-size:1.25em;font-weight:800;margin-inline-end:.4em;line-height:1}
+@media screen{.remove-icon{color:#ff808f}}
 </style>
 </head>
 <body>
@@ -282,7 +284,11 @@ function renderComparison() {
     }
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.textContent = 'Odebrat variantu';
+    const cross = document.createElement('span');
+    cross.className = 'remove-icon';
+    cross.setAttribute('aria-hidden', 'true');
+    cross.textContent = '×';
+    remove.append(cross, 'Odebrat variantu');
     remove.setAttribute('aria-label', 'Odebrat variantu: ' + option.label);
     remove.addEventListener('click', () => {
       currentCase().options.splice(index, 1);
@@ -308,7 +314,7 @@ function addOption(option) {
 }
 function updateScenario() {
   get('scenarioSummary').textContent = currentCase().summary;
-  get('addAlternative').textContent = 'Přidat: ' + currentCase().alternative;
+  get('addAlternative').textContent = 'Přidat ' + currentCase().alternative.charAt(0).toLocaleLowerCase('cs') + currentCase().alternative.slice(1);
   get('compareStatus').textContent = '';
   renderComparison();
   update();
