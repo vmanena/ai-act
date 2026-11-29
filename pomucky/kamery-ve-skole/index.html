@@ -72,13 +72,17 @@
 <div aria-live="polite"><p id="people"></p><p id="fit"></p><p id="privacy" hidden></p><p class="alert"><strong class="alert-heading" id="ruleHeading">Uchování záznamu a přístup</strong><span id="rule"></span></p></div>
 </section>
 </div>
-<details class="card">
+<section class="card" aria-labelledby="compareTitle">
+<h2 id="compareTitle">Porovnání variant</h2>
+<p>Postavte vedle sebe různá nastavení kamery nebo přidejte řešení bez kamery. U každé možnosti zvažte, jak pomůže řešit problém a jak zasáhne do soukromí. Přidané varianty a vaše poznámky se přenesou do podkladu k debatě.</p>
+<details>
 <summary>Porovnat varianty vedle sebe <span id="compareCount" hidden></span></summary>
-<p>Volitelné. U každé přidané varianty se do podkladu k debatě přenese její název a obě poznámky: jak pomůže řešit problém a jak zasáhne do soukromí. Doporučení vyberete níže sami.</p>
+<p>Vyberte nastavení kamery výše a přidejte ho tlačítkem níže. Pak můžete nastavení změnit a přidat další variantu. Poznámky v kartách můžete upravit.</p>
 <div class="compare-actions"><button id="addCamera" type="button">Přidat nastavení kamery</button><button id="addAlternative" type="button"></button></div>
 <p id="compareStatus" role="status"></p>
 <div class="comparison" id="comparison"></div>
 </details>
+</section>
 <section class="card" id="decision">
 <h2>Co doporučíte vedení?</h2>
 <form id="review">
