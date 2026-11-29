@@ -17,9 +17,11 @@
 <header>
 <p>Interaktivní průvodce GDPR a AI Actem</p>
 <h1>Kamery ve škole: Kde je hranice?</h1>
+<p id="scenarioSummary" aria-live="polite">U šaten během velké přestávky opakovaně zmizely věci. Škola zvažuje kameru.</p>
+<details><summary>Změnit modelový případ</summary>
 <label for="scenario">Modelový případ</label>
 <select id="scenario"><option value="theft">Krádeže u šaten o přestávce</option><option value="intrusion">Opakované neoprávněné vstupy po zavření školy</option></select>
-<p id="scenarioSummary" aria-live="polite">U šaten během velké přestávky opakovaně zmizely věci. Škola zvažuje kameru.</p>
+</details>
 </header>
 <noscript>Pro interaktivní simulaci zapněte JavaScript. Právní rámec a zdroje jsou dostupné i bez něj.</noscript>
 <div class="grid">
@@ -48,12 +50,12 @@
 <div aria-live="polite"><p id="people"></p><p id="fit"></p><p id="privacy" hidden></p><p class="alert" id="ruleBox"><strong class="alert-heading" id="ruleHeading" hidden>Uchování záznamu a přístup</strong><span id="rule"></span></p></div>
 </section>
 </div>
-<section class="card" aria-labelledby="compareTitle">
-<h2 id="compareTitle">Porovnání variant</h2>
+<details class="card">
+<summary>Porovnat varianty vedle sebe <span id="compareCount" hidden></span></summary>
 <div class="compare-actions"><button id="addCamera" type="button">Přidat nastavení kamery</button><button id="addAlternative" type="button"></button></div>
 <p id="compareStatus" role="status"></p>
 <div class="comparison" id="comparison"></div>
-</section>
+</details>
 <section class="card" id="decision">
 <h2>Co doporučíte vedení?</h2>
 <form id="review">
@@ -220,6 +222,9 @@ function update() {
 [feature, area, time, changing, choice, basis, reason].forEach(input => input.addEventListener('input', update));
 
 function renderComparison() {
+  const count = get('compareCount');
+  count.hidden = currentCase().options.length === 0;
+  count.textContent = '(' + currentCase().options.length + ')';
   const container = get('comparison');
   container.replaceChildren();
   currentCase().options.forEach((option, index) => {
