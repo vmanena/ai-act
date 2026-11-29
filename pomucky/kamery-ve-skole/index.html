@@ -10,6 +10,7 @@
 .alert.record-guidance{background:#e4f1e9;border-radius:8px;padding:.85rem 1rem;font-weight:650;color:#173c2f}.alert-heading:not([hidden]){display:block;font-weight:750;margin-bottom:.2rem}
 .comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1rem}.comparison article{border:1px solid #cdd9d1;border-radius:12px;padding:1rem;min-width:0}.comparison h3{margin-top:0}.comparison textarea{resize:vertical}.compare-actions{display:flex;flex-wrap:wrap;gap:.5rem}
 .alert.blocked{background:#fce8ea;border:1px solid #dc9da6;border-left:5px solid #a12838;border-radius:8px;padding:.85rem 1rem;color:#782133}
+.comparison h3{display:flex;align-items:flex-start;gap:.55rem}.comparison-icon{flex:none;width:1.35rem;height:1.35rem;color:#25735a;text-align:center;font-size:1.15rem;line-height:1.15}
 </style>
 </head>
 <body>
@@ -150,6 +151,7 @@ const cases = {
   theft: {
     summary: 'U šaten během velké přestávky opakovaně zmizely věci. Škola zvažuje kameru.',
     alternative: 'Uzamykatelné skříňky bez kamery',
+    alternativeIcon: '🔒',
     effect: 'Skříňky mohou omezit příležitost ke krádeži. Zvažte, zda je žáci mohou používat a zamykat.',
     privacy: 'Skříňky nepořizují záběry ani záznamy o průchodu osob.',
     options: []
@@ -157,6 +159,7 @@ const cases = {
   intrusion: {
     summary: 'Po zavření školy opakovaně někdo neoprávněně vstoupil do budovy. Podle zjištění školy vedla trasa vstupu přes chodbu u šaten.',
     alternative: 'Dveřní čidlo bez kamery',
+    alternativeIcon: '🚪',
     effect: 'Čidlo může upozornit na otevření dveří, pokud tudy neoprávněné vstupy probíhají.',
     privacy: 'Čidlo nesnímá osoby. Ověřte, zda ukládá časy otevření a kdo k nim má přístup.',
     options: []
@@ -231,7 +234,13 @@ function renderComparison() {
   currentCase().options.forEach((option, index) => {
     const card = document.createElement('article');
     const title = document.createElement('h3');
-    title.textContent = option.label;
+    const icon = document.createElement('span');
+    icon.className = 'comparison-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = option.icon;
+    const labelText = document.createElement('span');
+    labelText.textContent = option.label;
+    title.append(icon, labelText);
     card.append(title);
     for (const [key, question] of [['effect', 'Jak pomůže řešit problém?'], ['privacy', 'Jak zasáhne do soukromí?']]) {
       const label = document.createElement('label');
@@ -284,13 +293,14 @@ function updateScenario() {
 scenario.addEventListener('input', updateScenario);
 get('addCamera').addEventListener('click', () => addOption({
   label: cameraLabel(),
+  icon: '📹',
   changingUnknown: area.value === 'inside' && changing.value === 'unknown',
   effect: [get('fit').textContent, get('rule').textContent].join(' '),
   privacy: [get('people').textContent, get('privacy').textContent].filter(Boolean).join(' ')
 }));
 get('addAlternative').addEventListener('click', () => {
-  const {alternative, effect, privacy} = currentCase();
-  addOption({label: alternative, effect, privacy});
+  const {alternative, alternativeIcon, effect, privacy} = currentCase();
+  addOption({label: alternative, icon: alternativeIcon, effect, privacy});
 });
 get('review').addEventListener('submit', event => {
   event.preventDefault();
