@@ -8,6 +8,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f4ee;color:#172d29;font:1rem/1.6 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 3rem}header{border-bottom:1px solid #b9c8bf;margin-bottom:1.5rem;padding-bottom:1rem}h1,h2,h3{line-height:1.15}h1{font-size:clamp(2.3rem,6vw,4.3rem);letter-spacing:-.05em;margin:.5rem 0}h2{margin-top:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.card{background:#fff;border:1px solid #cdd9d1;border-radius:16px;padding:clamp(1rem,3vw,1.7rem);margin-bottom:1rem}label{display:block;font-weight:650;margin:.9rem 0 .2rem}select,textarea,button{font:inherit}select,textarea{width:100%;padding:.6rem;background:white;color:inherit;border:1px solid #688177;border-radius:6px}button{background:#174c3b;color:white;border:0;border-radius:8px;padding:.65rem 1rem;cursor:pointer;margin-top:.7rem}a{color:#175643}small{color:#40594f}.map{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#142e28;padding:12px;border-radius:12px;color:#fff;text-align:center}.map span{padding:1rem .3rem;border:1px solid #809c90;border-radius:5px}.map .seen{background:#f2d98f;color:#192a23;border-color:#f2d98f;font-weight:bold}.map .hall{grid-column:1/-1}.alert{border-left:4px solid #25735a;padding-left:1rem}.alert.blocked{border-color:#a12838;color:#852534}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}:focus-visible{outline:3px solid #99650b;outline-offset:3px}@media(max-width:720px){.grid{grid-template-columns:1fr}.grid .card{margin-bottom:0}}@media print{body{background:white}main{padding:0}main> :not(#decision){display:none}#decision{border:0}#decision> :not(h2,#outcome){display:none}}
 .scene{margin:1rem 0 0}.scene img{width:100%;height:clamp(200px,30vw,340px);display:block;object-fit:cover;object-position:center 44%;border-radius:12px}.scene figcaption{font-size:.85rem;color:#40594f;margin-top:.35rem}
 .alert.record-guidance{background:#e4f1e9;border-radius:8px;padding:.85rem 1rem;font-weight:650;color:#173c2f}.alert-heading:not([hidden]){display:block;font-weight:750;margin-bottom:.2rem}
+.comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1rem}.comparison article{border:1px solid #cdd9d1;border-radius:12px;padding:1rem;min-width:0}.comparison h3{margin-top:0}.comparison textarea{resize:vertical}.compare-actions{display:flex;flex-wrap:wrap;gap:.5rem}
 </style>
 </head>
 <body>
@@ -15,7 +16,9 @@
 <header>
 <p>Interaktivní průvodce GDPR a AI Actem</p>
 <h1>Kamery ve škole: Kde je hranice?</h1>
-<p>U šaten během velké přestávky opakovaně zmizely věci. Škola zvažuje kameru. Vyzkoušejte různé varianty a zdůvodněte, co byste vedení doporučili.</p>
+<label for="scenario">Modelový případ</label>
+<select id="scenario"><option value="theft">Krádeže u šaten o přestávce</option><option value="intrusion">Opakované neoprávněné vstupy po zavření školy</option></select>
+<p id="scenarioSummary" aria-live="polite">U šaten během velké přestávky opakovaně zmizely věci. Škola zvažuje kameru.</p>
 </header>
 <noscript>Pro interaktivní simulaci zapněte JavaScript. Právní rámec a zdroje jsou dostupné i bez něj.</noscript>
 <div class="grid">
@@ -29,6 +32,10 @@
 </select>
 <label for="area">Záběr</label>
 <select id="area"><option value="hall">Celá chodba včetně vstupu do šaten</option><option value="door">Jen vstup do šaten z chodby</option><option value="inside">Jen vnitřek šaten</option></select>
+<div id="changingRoom" hidden>
+<label for="changing">Převlékají se v šatně žáci?</label>
+<select id="changing"><option value="unknown">Zatím nevíme</option><option value="yes">Ano</option><option value="no">Ne</option></select>
+</div>
 <label for="time">Provoz kamery</label>
 <select id="time"><option value="all">Celý den</option><option value="night">Po zavření školy</option></select>
 <p><small>Modelová kamera nesnímá zvuk.</small></p>
@@ -40,6 +47,12 @@
 <div aria-live="polite"><p id="people"></p><p id="fit"></p><p id="privacy" hidden></p><p class="alert" id="ruleBox"><strong class="alert-heading" id="ruleHeading" hidden>Uchování záznamu a přístup</strong><span id="rule"></span></p></div>
 </section>
 </div>
+<section class="card" aria-labelledby="compareTitle">
+<h2 id="compareTitle">Porovnání variant</h2>
+<div class="compare-actions"><button id="addCamera" type="button">Přidat nastavení kamery</button><button id="addAlternative" type="button"></button></div>
+<p id="compareStatus" role="status"></p>
+<div class="comparison" id="comparison"></div>
+</section>
 <section class="card" id="decision">
 <h2>Co doporučíte vedení?</h2>
 <form id="review">
@@ -58,7 +71,7 @@
 <span id="basisUoou"> · <a href="https://uoou.gov.cz/doporuceni-ke-kamerovym-systemum-ve-skolach">Doporučení ÚOOÚ ke kamerám ve školách</a></span></p>
 </div>
 <label for="reason">Zdůvodnění</label>
-<p id="prompt">Co krádeže dokládá? Co může škola zkusit bez kamery? Je záběr vhodný pro daný účel? Jaký dopad má na děti a zaměstnance? Použijte pouze modelové údaje.</p>
+<p id="prompt">Co dokládá popsaný problém? Co může škola zkusit bez kamery? Je záběr vhodný pro daný účel? Jaký dopad má na děti a zaměstnance? Použijte pouze modelové údaje.</p>
 <textarea id="reason" rows="4" required maxlength="2000" aria-describedby="prompt"></textarea>
 <button>Sestavit podklad k debatě</button>
 </form>
@@ -99,7 +112,7 @@ const [feature, area, time, choice, basis, reason] = ['feature','area','time','c
 const chosen = select => select.selectedOptions[0].textContent;
 const hints = {
   "unknown": "Začněte konkrétním účelem kamery. Pak s pověřencem ověřte, jaký právní základ pro daný účel a způsob sledování připadá v úvahu.",
-  "interest": "Při ochraně majetku před doloženými krádežemi škola v balančním testu porovná kameru s méně invazivními možnostmi a zváží dopad na soukromí, zejména dětí. Orgán veřejné moci při plnění svých úkolů tento základ použít nemůže.",
+  "interest": "Při ochraně majetku před doloženými incidenty škola v balančním testu porovná kameru s méně invazivními možnostmi a zváží dopad na soukromí, zejména dětí. Orgán veřejné moci při plnění svých úkolů tento základ použít nemůže.",
   "public": "Najděte ustanovení, které škole svěřuje konkrétní úkol ve veřejném zájmu nebo výkon veřejné moci. Vysvětlete, jak s tímto úkolem kamera souvisí a proč je zpracování nezbytné.",
   "duty": "Uveďte ustanovení, které škole ukládá konkrétní povinnost, a vysvětlete, proč je zpracování pomocí kamery k jejímu splnění nezbytné. Obecná povinnost dbát na bezpečnost sama o sobě nezbytnost kamery nedokládá."
 };
@@ -127,6 +140,51 @@ function showIllustration() {
   picture.setAttribute('src', source);
   get('scene').hidden = false;
 }
+const scenario = get('scenario');
+const changing = get('changing');
+const cases = {
+  theft: {
+    summary: 'U šaten během velké přestávky opakovaně zmizely věci. Škola zvažuje kameru.',
+    alternative: 'Uzamykatelné skříňky bez kamery',
+    effect: 'Skříňky mohou omezit příležitost ke krádeži. Zvažte, zda je žáci mohou používat a zamykat.',
+    privacy: 'Skříňky nepořizují záběry ani záznamy o průchodu osob.',
+    options: []
+  },
+  intrusion: {
+    summary: 'Po zavření školy opakovaně někdo neoprávněně vstoupil do budovy. Podle zjištění školy vedla trasa vstupu přes chodbu u šaten.',
+    alternative: 'Dveřní čidlo bez kamery',
+    effect: 'Čidlo může upozornit na otevření dveří, pokud tudy neoprávněné vstupy probíhají.',
+    privacy: 'Čidlo nesnímá osoby. Ověřte, zda ukládá časy otevření a kdo k nim má přístup.',
+    options: []
+  }
+};
+const currentCase = () => cases[scenario.value];
+const changingImpact = {
+  unknown: 'K ověření před rozhodnutím: zjistěte, zda se žáci v šatně převlékají.',
+  yes: 'Žáci se v šatně převlékají. Záběr do šatny proto představuje výraznější zásah do soukromí.',
+  no: 'Žáci se v šatně nepřevlékají. Záběr uvnitř přesto zachytí osoby a jejich pohyb.'
+};
+function cameraLabel() {
+  const settings = [chosen(feature), chosen(area), chosen(time)];
+  if (area.value === 'inside') settings.push('Převlékání: ' + chosen(changing));
+  return settings.join(' · ');
+}
+function assessFit(wide, night, entry, emotion) {
+  if (emotion) return 'Odvozování emocí nedokládá krádež ani neoprávněný vstup.';
+  if (scenario.value === 'intrusion') {
+    if (!wide) return 'Popsaná trasa vede chodbou. Užší záběr pomůže pouze tehdy, pokud trasa prochází přímo sledovaným místem.';
+    if (entry) return 'AI upozornění může upozornit na průchod chodbou po zavření. Porovnejte ho s dveřním čidlem.';
+    return night ? 'Záznam pokrývá trasu i dobu popsaných vstupů. Zvažte, zda stačí upozornění čidla.' :
+      'Záznam pokrývá i dobu neoprávněných vstupů. Zvažte omezení provozu na dobu po zavření školy.';
+  }
+  if (night) return 'Krádeže se dějí o velké přestávce. Kamera po zavření tuto dobu nepokryje.';
+  if (entry) return 'Upozornění se spouští jen po zavření. Pro krádeže o přestávce tato funkce nepomůže.';
+  return 'Kamera běží i o velké přestávce. Ověřte, zda místo incidentů leží v záběru a zda by pomohly skříňky nebo změna dohledu.';
+}
+function hideReport() {
+  get('outcome').hidden = true;
+  get('print').hidden = true;
+}
 function update() {
   showIllustration();
   const wide = area.value === 'hall';
@@ -140,11 +198,10 @@ function update() {
   get('people').textContent = (inside ? 'Záběr pokrývá pouze vnitřek šaten. ' : wide ? 'Záběr pokrývá chodbu a vstup do šaten. ' : 'Záběr pokrývá pouze vstup do šaten z chodby. ') +
     (night ? 'Po zavření může zachytit úklid, večerní návštěvníky nebo neoprávněný vstup.' :
     'Přes den může zachytit žáky, zaměstnance a návštěvníky. Po zavření například úklid.');
-  get('fit').textContent = night ? 'Krádeže se dějí o velké přestávce. Kamera po zavření tuto dobu nepokryje.' :
-    (entry ? 'Upozornění se spouští jen po zavření. Pro krádeže o přestávce tato funkce nepomůže, i kdyby kamera běžela celý den.' :
-    'Kamera běží i o velké přestávce. Ověřte, zda místo incidentů vůbec leží v záběru a zda by pomohly skříňky nebo změna dohledu.');
+  get('fit').textContent = assessFit(wide, night, entry, emotion);
+  get('changingRoom').hidden = !inside;
   get('privacy').hidden = !inside;
-  get('privacy').textContent = inside ? 'Ověřte, zda šatna slouží jen k odkládání věcí, nebo se v ní žáci také převlékají. Převlékání výrazně zvyšuje zásah do soukromí. Porovnejte tuto variantu s uzamykatelnými skříňkami, změnou dohledu nebo záběrem na vstup z chodby a ověřte, kde přesně ke krádežím dochází.' : '';
+  get('privacy').textContent = inside ? changingImpact[changing.value] : '';
   get('rule').textContent = emotion ? 'Tento modelový způsob použití spadá pod zákaz odvozování emocí ve škole podle čl. 5 odst. 1 písm. f AI Actu. Změna záběru ani provozní doby zákaz neřeší.' :
     (entry ? 'Pro samostatný účel ochrany před nočním vstupem porovnejte AI upozornění s dveřním čidlem. Ověřte, kdo poplach zkontroluje a jaké údaje se ukládají.' :
     'U záznamu zdůvodněte dobu uložení a určete, kdo jej smí prohlížet.');
@@ -155,10 +212,77 @@ function update() {
   get('basisHint').textContent = hints[basis.value];
   get('basisGdpr').textContent = basisSources[basis.value] + ' (GDPR na EUR-Lexu)';
   get('basisUoou').hidden = !['unknown', 'interest'].includes(basis.value);
-  get('outcome').hidden = true;
-  get('print').hidden = true;
+  hideReport();
 }
-[feature, area, time, choice, basis, reason].forEach(input => input.addEventListener('input', update));
+[feature, area, time, changing, choice, basis, reason].forEach(input => input.addEventListener('input', update));
+
+function renderComparison() {
+  const container = get('comparison');
+  container.replaceChildren();
+  currentCase().options.forEach((option, index) => {
+    const card = document.createElement('article');
+    const title = document.createElement('h3');
+    title.textContent = option.label;
+    card.append(title);
+    for (const [key, question] of [['effect', 'Jak pomůže řešit problém?'], ['privacy', 'Jak zasáhne do soukromí?']]) {
+      const label = document.createElement('label');
+      const note = document.createElement('textarea');
+      note.id = 'compare-' + index + '-' + key;
+      note.rows = 3;
+      note.maxLength = 1000;
+      note.value = option[key];
+      label.htmlFor = note.id;
+      label.textContent = question;
+      note.addEventListener('input', () => {
+        option[key] = note.value;
+        hideReport();
+      });
+      card.append(label, note);
+    }
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Odebrat variantu';
+    remove.setAttribute('aria-label', 'Odebrat variantu: ' + option.label);
+    remove.addEventListener('click', () => {
+      currentCase().options.splice(index, 1);
+      renderComparison();
+      get('compareStatus').textContent = 'Varianta odebrána.';
+      get('addCamera').focus();
+      hideReport();
+    });
+    card.append(remove);
+    container.append(card);
+  });
+}
+function addOption(option) {
+  const options = currentCase().options;
+  if (options.some(existing => existing.label === option.label)) {
+    get('compareStatus').textContent = 'Tato varianta už je v porovnání.';
+    return;
+  }
+  options.push(option);
+  renderComparison();
+  get('compareStatus').textContent = 'Varianta přidána. Výchozí odpovědi můžete upravit.';
+  hideReport();
+}
+function updateScenario() {
+  get('scenarioSummary').textContent = currentCase().summary;
+  get('addAlternative').textContent = 'Přidat: ' + currentCase().alternative;
+  get('compareStatus').textContent = '';
+  renderComparison();
+  update();
+}
+scenario.addEventListener('input', updateScenario);
+get('addCamera').addEventListener('click', () => addOption({
+  label: cameraLabel(),
+  changingUnknown: area.value === 'inside' && changing.value === 'unknown',
+  effect: [get('fit').textContent, get('rule').textContent].join(' '),
+  privacy: [get('people').textContent, get('privacy').textContent].filter(Boolean).join(' ')
+}));
+get('addAlternative').addEventListener('click', () => {
+  const {alternative, effect, privacy} = currentCase();
+  addOption({label: alternative, effect, privacy});
+});
 get('review').addEventListener('submit', event => {
   event.preventDefault();
   if (!reason.value.trim()) {
@@ -169,8 +293,15 @@ get('review').addEventListener('submit', event => {
   const feedback = choice.value === 'alternative' ? 'Určete, podle čeho škola pozná, že opatření zabralo.' :
     'Před případným nasazením ověřte právní základ, nezbytnost, způsob informování a potřebu DPIA.';
   get('report').textContent = [
-    'Modelový případ — krádeže u šaten o přestávce',
-    [chosen(feature), chosen(area), chosen(time)].join(' · '),
+    'Modelový případ — ' + chosen(scenario),
+    currentCase().summary,
+    'Aktuální nastavení: ' + cameraLabel(),
+    ...currentCase().options.map(option => [
+      'Porovnávaná varianta: ' + option.label,
+      'Jak pomůže řešit problém: ' + (option.effect.trim() || 'Bez poznámky'),
+      'Jak zasáhne do soukromí: ' + (option.privacy.trim() || 'Bez poznámky'),
+      option.changingUnknown && !option.privacy.includes(changingImpact.unknown) ? changingImpact.unknown : ''
+    ].filter(Boolean).join('\n')),
     'Doporučení: ' + chosen(choice),
     'Právní základ k ověření: ' + chosen(basis),
     'Zdůvodnění: ' + reason.value.trim(),
@@ -182,7 +313,7 @@ get('review').addEventListener('submit', event => {
 });
 reason.addEventListener('input', () => reason.setCustomValidity(''));
 get('print').addEventListener('click', () => window.print());
-update();
+updateScenario();
 </script>
 </body>
 </html>
