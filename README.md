@@ -13,7 +13,7 @@ Materiály [Václava Maněny](https://manena.info/) k AI Actu a ochraně osobní
 >
 > [České konsolidované znění AI Actu na EUR-Lexu (PDF, čl. 4 a 113)](https://eur-lex.europa.eu/legal-content/CS/TXT/PDF/?qid=1789339363772&uri=CELEX%3A02024R1689-20260727)
 
-**Wordové materiály (.docx) si můžete zdarma stáhnout a upravit podle potřeb své školy.** Jsou k dispozici pod licencí [WTFPL](https://wtfpl.cz/).
+**Materiály ve Wordu (.docx) si můžete zdarma stáhnout a upravit podle potřeb své školy.** Jsou k dispozici pod licencí [WTFPL](https://wtfpl.cz/).
 
 Do přípravy těchto materiálů jsem dal hodně času a energie. **Připravil jsem je jako středoškolský učitel. Nejsem právník.** Vzory, checklisty a metodiky berte jako výchozí bod pro práci ve škole.
 
@@ -27,7 +27,7 @@ Na Manena.info najdete také [balíček k AI Actu pro školy s checklistem, čl�
 
 ## Interaktivní pomůcky
 
-- [Kamery ve škole: Kde je hranice?](pomucky/kamery-ve-skole/index.html) – simulace pro vedení škol k GDPR a AI Actu. Stáhněte soubor přes **Download raw file** a otevřete jej v prohlížeči. Funguje i bez připojení.
+- [Kamery ve škole: Kde je hranice?](pomucky/kamery-ve-skole/index.html) – simulace pro vedení škol k GDPR a AI Actu.
 
 ## Checklisty
 
