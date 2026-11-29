@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kamery ve škole: Kde je hranice?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ee;color:#172d29;font:1rem/1.6 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 3rem}header{border-bottom:1px solid #b9c8bf;margin-bottom:1.5rem;padding-bottom:1rem}h1,h2,h3{line-height:1.15}h1{font-size:clamp(2.3rem,6vw,4.3rem);letter-spacing:-.05em;margin:.5rem 0}h2{margin-top:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.card{background:#fff;border:1px solid #cdd9d1;border-radius:16px;padding:clamp(1rem,3vw,1.7rem);margin-bottom:1rem}label{display:block;font-weight:650;margin:.9rem 0 .2rem}select,textarea,button{font:inherit}select,textarea{width:100%;padding:.6rem;background:white;color:inherit;border:1px solid #688177;border-radius:6px}button{background:#174c3b;color:white;border:0;border-radius:8px;padding:.65rem 1rem;cursor:pointer;margin-top:.7rem}a{color:#175643}small{color:#40594f}.map{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#142e28;padding:12px;border-radius:12px;color:#fff;text-align:center}.map span{padding:1rem .3rem;border:1px solid #809c90;border-radius:5px}.map .seen{background:#f2d98f;color:#192a23;border-color:#f2d98f;font-weight:bold}.map .hall{grid-column:1/-1}.alert{border-left:4px solid #25735a;padding-left:1rem}.alert.blocked{border-color:#a12838;color:#852534}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}:focus-visible{outline:3px solid #99650b;outline-offset:3px}@media(max-width:720px){.grid{grid-template-columns:1fr}.grid .card{margin-bottom:0}}@media print{body{background:white}main{padding:0}main> :not(#decision){display:none}#decision{border:0}#decision> :not(h2,#outcome){display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p>Interaktivní průvodce GDPR a AI Actem</p>
+<h1>Kamery ve škole: Kde je hranice?</h1>
+<p>U šaten během velké přestávky opakovaně zmizely věci. Škola zvažuje kameru. Vyzkoušejte různé varianty a zdůvodněte, co byste vedení doporučili.</p>
+</header>
+<noscript>Pro interaktivní simulaci zapněte JavaScript. Právní rámec a zdroje jsou dostupné i bez něj.</noscript>
+<div class="grid">
+<section class="card" aria-labelledby="setup">
+<h2 id="setup">Nastavení kamery</h2>
+<label for="feature">Varianta</label>
+<select id="feature">
+<option value="record">Běžná kamera se záznamem</option>
+<option value="entry">AI upozornění na vstup po zavření školy</option>
+<option value="emotion">AI odvozuje hněv žáků z výrazu tváře</option>
+</select>
+<label for="area">Záběr</label>
+<select id="area"><option value="hall">Celá chodba včetně vstupu do šaten</option><option value="door">Jen vstup do šaten z chodby</option></select>
+<label for="time">Provoz kamery</label>
+<select id="time"><option value="all">Celý den</option><option value="night">Po zavření školy</option></select>
+<p><small>Modelová kamera nemíří dovnitř šaten a nesnímá zvuk.</small></p>
+</section>
+<section class="card" aria-labelledby="impact">
+<h2 id="impact">Koho kamera zachytí</h2>
+<div class="map" aria-hidden="true"><span id="hall" class="hall">Chodba</span><span id="door">Vstup do šaten</span><span>Vnitřek šaten</span></div>
+<div aria-live="polite"><p id="people"></p><p id="fit"></p><p class="alert" id="rule"></p></div>
+</section>
+</div>
+<section class="card" id="decision">
+<h2>Co doporučíte vedení?</h2>
+<form id="review">
+<label for="choice">Doporučení pro modelovou školu</label>
+<select id="choice"><option value="alternative">Nejprve vyzkoušet opatření bez kamery</option><option value="revise">Změnit návrh a znovu ho posoudit</option><option value="assess">Předložit současný návrh k dalšímu posouzení</option></select>
+<label for="basis">Jaký právní základ škola zvažuje?</label>
+<select id="basis"><option value="unknown">Zatím nevíme</option><option value="interest">Oprávněný zájem (čl. 6 odst. 1 písm. f GDPR)</option><option value="public">Úkol ve veřejném zájmu nebo výkon veřejné moci (písm. e)</option><option value="duty">Právní povinnost (písm. c)</option></select>
+<p id="basisHint" aria-live="polite"></p>
+<label for="reason">Zdůvodnění</label>
+<p id="prompt">Co krádeže dokládá? Co může škola zkusit bez kamery? Je záběr vhodný pro daný účel? Jaký dopad má na děti a zaměstnance? Použijte pouze modelové údaje.</p>
+<textarea id="reason" rows="4" required maxlength="2000" aria-describedby="prompt"></textarea>
+<button>Sestavit podklad k debatě</button>
+</form>
+<div id="outcome" hidden tabindex="-1"><h3>Podklad k debatě</h3><pre id="report"></pre></div>
+<button id="print" type="button" hidden>Vytisknout nebo uložit jako PDF</button>
+</section>
+<section class="card">
+<h2>Právní rámec</h2>
+<p><small>Ověřeno k 29. listopadu 2026. Výuková simulace připravuje podklad k debatě o modelovém případu.</small></p>
+<details>
+<summary>GDPR a balanční test</summary>
+<p>GDPR se uplatní při zpracování údajů o identifikovaných nebo identifikovatelných osobách i při pouhém živém sledování. Škola určí konkrétní účel a právní základ. Při oprávněném zájmu doloží skutečný zájem, nezbytnost zpracování a poměří jej s právy sledovaných osob, zejména dětí. Orgán veřejné moci při plnění svých úkolů čl. 6 odst. 1 písm. f využít nemůže. U písm. c nebo e musí základ vyplývat z práva podle čl. 6 odst. 3 a zpracování musí být nezbytné.</p>
+<p>Pokud by škola používala biometrické údaje k jedinečné identifikaci osob, potřebuje vedle právního základu podle čl. 6 i použitelnou výjimku podle čl. 9 odst. 2. Škola minimalizuje záběr i dobu uložení, omezí a zabezpečí přístup a poskytne informace podle čl. 13. Je-li dodavatel zpracovatelem, uplatní se čl. 28. EDPB požaduje tím silnější zdůvodnění, čím delší je uchování, zejména nad 72 hodin. Pokud zpracování pravděpodobně představuje vysoké riziko, škola předem provede posouzení vlivu (DPIA, čl. 35). GDPR výslovně uvádí rozsáhlé systematické monitorování veřejně přístupných prostor. Při vysokém zbytkovém riziku se uplatní předchozí konzultace podle čl. 36.</p>
+<p>U sledování zaměstnanců na pracovišti ověřte také § 316 odst. 2 a 3 zákoníku práce, včetně závažného důvodu spočívajícího ve zvláštní povaze činnosti zaměstnavatele a přímého informování zaměstnanců o rozsahu a způsobu kontroly.</p>
+</details>
+<details>
+<summary>AI Act a funkce kamery</summary>
+<p>Běžný záznam sám o sobě v modelu nevyužívá systém AI. U AI upozornění rozhoduje o klasifikaci konkrétní určený účel a funkce. Samotná detekce vstupu bez identifikace, kategorizace či odvozování emocí v této simulaci nespadá mezi příklady přílohy III. Čl. 4 ve znění Digital Omnibus ukládá škole používající AI přijmout opatření na podporu rozvoje AI gramotnosti pracovníků a dalších osob, které se systémem pracují jejím jménem.</p>
+<p>Odvozování emocí pomocí AI ve vzdělávacích institucích zakazuje čl. 5 odst. 1 písm. f od 2. února 2025 s výjimkou systémů určených ze zdravotních či bezpečnostních důvodů. V tomto scénáři škola chce označovat „naštvané“ žáky k běžnému dohledu a žádný takový důvod není doložen. U konkrétního systému ověřte i případnou informační povinnost podle čl. 50 odst. 3, který se obecně uplatňuje od 2. srpna 2026. Pro vysoce rizikové systémy podle čl. 6 odst. 2 a přílohy III stanoví čl. 113 ve znění Digital Omnibus datum 2. prosince 2027. Případná výjimka ze zákazu sama neřeší klasifikaci systému ani zákonnost zpracování podle GDPR.</p>
+</details>
+<details>
+<summary>Oficiální zdroje</summary>
+<ul>
+<li><a href="https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:32016R0679">GDPR, zejména čl. 5–6, 9, 13, 28, 32 a 35–36</a></li>
+<li><a href="https://eur-lex.europa.eu/legal-content/CS/TXT/?uri=CELEX:02024R1689-20260727">AI Act v konsolidovaném znění, zejména čl. 3–6, 50, 113 a příloha III</a></li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj?locale=cs">Nařízení (EU) 2026/1744, Digital Omnibus</a></li>
+<li><a href="https://ai-act-service-desk.ec.europa.eu/sites/default/files/2025-08/guidelines_on_prohibited_artificial_intelligence_practices_established_by_regulation_eu_20241689_ai_act_english_ied3r5nwo50xggpcfmwckm3nuc_112367-1.PDF">Pokyny Evropské komise k zakázaným praktikám, oddíl 7.2</a></li>
+<li><a href="https://uoou.gov.cz/doporuceni-ke-kamerovym-systemum-ve-skolach">ÚOOÚ, doporučení č. 01/2025 pro školy</a></li>
+<li><a href="https://www.edpb.europa.eu/system/files/documents/files/file1/edpb_guidelines_201903_video_devices_cs.pdf">EDPB, pokyny 3/2019 ke zpracování osobních údajů prostřednictvím videotechniky</a></li>
+<li><a href="https://www.e-sbirka.cz/sb/2006/262">Zákoník práce, § 316</a></li>
+</ul>
+</details>
+</section>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const [feature, area, time, choice, basis, reason] = ['feature','area','time','choice','basis','reason'].map(get);
+const chosen = select => select.selectedOptions[0].textContent;
+const hints = {
+  unknown: 'Určete právní základ pro konkrétní účel a způsob zpracování.',
+  interest: 'Doložte reálný zájem, porovnejte alternativy, vysvětlete vhodnost a nezbytnost a poměřte zájem s dopady na sledované osoby. Orgán veřejné moci při plnění svých úkolů tento základ použít nemůže.',
+  public: 'Uveďte konkrétní právní oporu pro veřejný úkol nebo výkon veřejné moci a vysvětlete nezbytnost kamery.',
+  duty: 'Uveďte konkrétní právní povinnost a vysvětlete, proč je pro její splnění zpracování nezbytné.'
+};
+function update() {
+  const wide = area.value === 'hall';
+  const night = time.value === 'night';
+  const entry = feature.value === 'entry';
+  const emotion = feature.value === 'emotion';
+  get('hall').classList.toggle('seen', wide);
+  get('door').classList.add('seen');
+  get('people').textContent = (wide ? 'Záběr pokrývá chodbu a vstup do šaten. ' : 'Záběr pokrývá pouze vstup do šaten z chodby. ') +
+    (night ? 'Po zavření může zachytit úklid, večerní návštěvníky nebo neoprávněný vstup.' :
+    'Přes den může zachytit žáky, zaměstnance a návštěvníky. Po zavření například úklid.');
+  get('fit').textContent = night ? 'Krádeže se dějí o velké přestávce. Kamera po zavření tuto dobu nepokryje.' :
+    (entry ? 'Upozornění se spouští jen po zavření. Pro krádeže o přestávce tato funkce nepomůže, i kdyby kamera běžela celý den.' :
+    'Kamera běží i o velké přestávce. Ověřte, zda místo incidentů vůbec leží v záběru a zda by pomohly skříňky nebo změna dohledu.');
+  get('rule').textContent = emotion ? 'Tento modelový způsob použití spadá pod zákaz odvozování emocí ve škole podle čl. 5 odst. 1 písm. f AI Actu. Změna záběru ani provozní doby zákaz neřeší.' :
+    (entry ? 'Pro samostatný účel ochrany před nočním vstupem porovnejte AI upozornění s dveřním čidlem. Ověřte, kdo poplach zkontroluje a jaké údaje se ukládají.' :
+    'U záznamu zdůvodněte dobu uložení a určete, kdo jej smí prohlížet.');
+  get('rule').classList.toggle('blocked', emotion);
+  get('basisHint').textContent = hints[basis.value];
+  get('outcome').hidden = true;
+  get('print').hidden = true;
+}
+[feature, area, time, choice, basis, reason].forEach(input => input.addEventListener('input', update));
+get('review').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!reason.value.trim()) {
+    reason.setCustomValidity('Zadejte zdůvodnění.');
+    reason.reportValidity();
+    return;
+  }
+  const feedback = choice.value === 'alternative' ? 'Určete, podle čeho škola pozná, že opatření zabralo.' :
+    'Před případným nasazením ověřte právní základ, nezbytnost, způsob informování a potřebu DPIA.';
+  get('report').textContent = [
+    'Modelový případ — krádeže u šaten o přestávce',
+    [chosen(feature), chosen(area), chosen(time)].join(' · '),
+    'Doporučení: ' + chosen(choice),
+    'Právní základ k ověření: ' + chosen(basis),
+    'Zdůvodnění: ' + reason.value.trim(),
+    [get('people').textContent, get('fit').textContent, get('rule').textContent, hints[basis.value], feedback].join(' ')
+  ].join('\n\n');
+  get('outcome').hidden = false;
+  get('print').hidden = false;
+  get('outcome').focus();
+});
+reason.addEventListener('input', () => reason.setCustomValidity(''));
+get('print').addEventListener('click', () => window.print());
+update();
+</script>
+</body>
+</html>
