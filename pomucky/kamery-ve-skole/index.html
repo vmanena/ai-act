@@ -7,6 +7,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f4ee;color:#172d29;font:1rem/1.6 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 3rem}header{border-bottom:1px solid #b9c8bf;margin-bottom:1.5rem;padding-bottom:1rem}h1,h2,h3{line-height:1.15}h1{font-size:clamp(2.3rem,6vw,4.3rem);letter-spacing:-.05em;margin:.5rem 0}h2{margin-top:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.card{background:#fff;border:1px solid #cdd9d1;border-radius:16px;padding:clamp(1rem,3vw,1.7rem);margin-bottom:1rem}label{display:block;font-weight:650;margin:.9rem 0 .2rem}select,textarea,button{font:inherit}select,textarea{width:100%;padding:.6rem;background:white;color:inherit;border:1px solid #688177;border-radius:6px}button{background:#174c3b;color:white;border:0;border-radius:8px;padding:.65rem 1rem;cursor:pointer;margin-top:.7rem}a{color:#175643}small{color:#40594f}.map{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#142e28;padding:12px;border-radius:12px;color:#fff;text-align:center}.map span{padding:1rem .3rem;border:1px solid #809c90;border-radius:5px}.map .seen{background:#f2d98f;color:#192a23;border-color:#f2d98f;font-weight:bold}.map .hall{grid-column:1/-1}.alert{border-left:4px solid #25735a;padding-left:1rem}.alert.blocked{border-color:#a12838;color:#852534}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}:focus-visible{outline:3px solid #99650b;outline-offset:3px}@media(max-width:720px){.grid{grid-template-columns:1fr}.grid .card{margin-bottom:0}}@media print{body{background:white}main{padding:0}main> :not(#decision){display:none}#decision{border:0}#decision> :not(h2,#outcome){display:none}}
 .scene{margin:1rem 0 0}.scene img{width:100%;height:clamp(200px,30vw,340px);display:block;object-fit:cover;object-position:center 44%;border-radius:12px}.scene figcaption{font-size:.85rem;color:#40594f;margin-top:.35rem}
+.alert.record-guidance{background:#e4f1e9;border-radius:8px;padding:.85rem 1rem;font-weight:650;color:#173c2f}.alert-heading:not([hidden]){display:block;font-weight:750;margin-bottom:.2rem}
 </style>
 </head>
 <body>
@@ -36,7 +37,7 @@
 <section class="card" aria-labelledby="impact">
 <h2 id="impact">Koho kamera zachytí</h2>
 <div class="map" aria-hidden="true"><span id="hall" class="hall">Chodba</span><span id="door">Vstup do šaten</span><span id="inside">Vnitřek šaten</span></div>
-<div aria-live="polite"><p id="people"></p><p id="fit"></p><p id="privacy" hidden></p><p class="alert" id="rule"></p></div>
+<div aria-live="polite"><p id="people"></p><p id="fit"></p><p id="privacy" hidden></p><p class="alert" id="ruleBox"><strong class="alert-heading" id="ruleHeading" hidden>Uchování záznamu a přístup</strong><span id="rule"></span></p></div>
 </section>
 </div>
 <section class="card" id="decision">
@@ -147,7 +148,10 @@ function update() {
   get('rule').textContent = emotion ? 'Tento modelový způsob použití spadá pod zákaz odvozování emocí ve škole podle čl. 5 odst. 1 písm. f AI Actu. Změna záběru ani provozní doby zákaz neřeší.' :
     (entry ? 'Pro samostatný účel ochrany před nočním vstupem porovnejte AI upozornění s dveřním čidlem. Ověřte, kdo poplach zkontroluje a jaké údaje se ukládají.' :
     'U záznamu zdůvodněte dobu uložení a určete, kdo jej smí prohlížet.');
-  get('rule').classList.toggle('blocked', emotion);
+  const record = feature.value === 'record';
+  get('ruleBox').classList.toggle('blocked', emotion);
+  get('ruleBox').classList.toggle('record-guidance', record);
+  get('ruleHeading').hidden = !record;
   get('basisHint').textContent = hints[basis.value];
   get('basisGdpr').textContent = basisSources[basis.value] + ' (GDPR na EUR-Lexu)';
   get('basisUoou').hidden = !['unknown', 'interest'].includes(basis.value);
