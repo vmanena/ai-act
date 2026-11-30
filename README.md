@@ -21,7 +21,9 @@ Do přípravy těchto materiálů jsem dal hodně času a energie. **Připravil 
 
 **Našli jste nepřesnost nebo neaktuální údaj?** Budu rád za připomínku v [GitHub Issues](https://github.com/vmanena/ai-act/issues). Uveďte prosím název dokumentu a konkrétní pasáž. Pokud máte po ruce zdroj nebo návrh opravy, přiložte ho.
 
-**Kde začít?** Projděte si [checklist pro vedení školy na školní rok 2026/2027](checklisty/checklist-ai-act-skola_26-27.docx).
+## Kde začít?
+
+Projděte si [checklist pro vedení školy na školní rok 2026/2027](checklisty/checklist-ai-act-skola_26-27.docx).
 
 Na Manena.info najdete také [balíček k AI Actu pro školy s checklistem, články a webináři](https://manena.info/2026/09/16/ai-act-balicek-pro-skoly-checklist-clanky-a-webinare/). Další materiály najdete v tématu [AI Act](https://manena.info/category/ai-act/).
 
